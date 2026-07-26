@@ -1,0 +1,12 @@
+Rol	Email	Contraseña
+Superadmin	admin@minotaria.com	admin
+Gestor	ana.garcia@minotaria.com	gestor123
+Gestor	carlos.ruiz@minotaria.com	gestor123
+Notario	javier.sanz@notaria.com	notario123
+Notario	maria.lopez@notaria.com	notario123
+Oficial	laura.martin@notaria.com	oficial123
+Cada rol tiene permisos distintos en el admin (gestores ven clientes/expedientes, notarios ven escrituras/protocolos, oficiales ven tráfico/laboral...). Puedes entrar con cada uno y ver qué se ve.
+
+
+
+msb.windmark@gmail.com  Moha.93345900
