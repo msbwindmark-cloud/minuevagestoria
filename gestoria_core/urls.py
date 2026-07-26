@@ -7,7 +7,7 @@ from two_factor.urls import urlpatterns as tf_urls
 urlpatterns = [
     path('', include('core.urls')),
     path('admin/', admin.site.urls),
-    path('account/', include(tf_urls)),
+    path('', include(tf_urls)),
     path('account/', include('django.contrib.auth.urls')),
     path('api/', include('api.urls')),
 ]

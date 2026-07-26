@@ -1,0 +1,21 @@
+{% extends "two_factor/_base_focus.html" %}
+{% load i18n %}
+
+{% block twofactor_content %}
+    <h1 class="h5 text-center mb-3">{% block title %}{% trans "Enable Two-Factor Authentication" %}{% endblock %}</h1>
+
+    <p>{% blocktrans trimmed %}Congratulations, you've successfully enabled two-factor
+        authentication.{% endblocktrans %}</p>
+
+    {% if not phone_methods %}
+        <a href="{% url 'two_factor:profile' %}" class="btn btn-secondary w-100">{% trans "Back to Account Security" %}</a>
+    {% else %}
+        <p>{% blocktrans trimmed %}However, it might happen that you don't have access to
+            your primary token device. To enable account recovery, add a phone
+            number.{% endblocktrans %}</p>
+        <div class="d-flex gap-2">
+            <a href="{% url 'two_factor:profile' %}" class="btn btn-outline-secondary flex-fill">{% trans "Back" %}</a>
+            <a href="{% url 'two_factor:phone_create' %}" class="btn btn-success flex-fill">{% trans "Add Phone Number" %}</a>
+        </div>
+    {% endif %}
+{% endblock %}

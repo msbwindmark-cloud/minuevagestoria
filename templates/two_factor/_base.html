@@ -1,0 +1,14 @@
+{% extends "registration/base.html" %}
+{% load i18n static jazzmin %}
+
+{% block extrahead %}
+    {{ block.super }}
+    {% block extra_media %}{% endblock %}
+{% endblock %}
+
+{% block content %}
+    <p class="login-box-msg">{{ jazzmin_settings.welcome_sign }}</p>
+    {% block content_wrapper %}
+        {% block twofactor_content %}{% endblock %}
+    {% endblock %}
+{% endblock %}

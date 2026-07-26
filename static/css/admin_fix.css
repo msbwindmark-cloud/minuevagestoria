@@ -1,0 +1,21 @@
+/* Minotaria Admin - Sidebar scroll */
+.sidebar-wrapper { overflow-y: auto; max-height: calc(100vh - 60px); }
+.sidebar-wrapper::-webkit-scrollbar { width: 4px; }
+.sidebar-wrapper::-webkit-scrollbar-thumb { background: #ffc107; border-radius: 4px; }
+html { scroll-behavior: smooth; }
+#changelist table thead { position: sticky; top: 0; z-index: 10; }
+
+/* Login page - Arreglar overflow inputs */
+.login-page .login-box { width: 400px; max-width: 95vw; }
+.login-page .login-card-body { padding: 1.5rem; }
+.login-page .login-card-body .form-control,
+.login-page .login-card-body .form-select { font-size: 0.95rem; padding: 0.5rem 0.75rem; }
+.login-page .login-card-body .btn { padding: 0.5rem 1rem; font-weight: 500; }
+.login-page .login-logo img { max-height: 60px; }
+
+/* Login - Fondo degradado */
+.login-page { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%) !important; }
+
+/* Sidebar search input - texto visible sobre fondo claro */
+#menu-search { color: #212529 !important; }
+#menu-search::placeholder { color: #6c757d !important; }

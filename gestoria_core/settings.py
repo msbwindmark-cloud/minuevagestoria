@@ -164,6 +164,7 @@ JAZZMIN_SETTINGS = {
     'topmenu_links': [
         {'name': 'Inicio', 'url': 'admin:index', 'permissions': ['auth.view_user']},
         {'model': 'auth.User'},
+        {'name': '⬅ Volver a Minotaria', 'url': 'core:home', 'new_window': False, 'icon': 'fas fa-arrow-left', 'permissions': ['auth.view_user']},
     ],
     'usermenu_links': [
         {'name': 'Ver sitio', 'url': 'core:home', 'new_window': True},
@@ -172,7 +173,7 @@ JAZZMIN_SETTINGS = {
     'navigation_expanded': True,
     'hide_apps': [],
     'hide_models': [],
-    'order_with_respect_to': ['users', 'clientes', 'expedientes', 'documentos', 'facturacion', 'calendario_fiscal', 'trafico', 'notaria', 'presupuestos', 'portal_cliente', 'comunicaciones', 'envios', 'laboral', 'contabilidad', 'firma', 'automatizaciones', 'rgpd', 'archivo_fisico', 'agenda_notarial', 'transparencia_hipotecaria', 'dashboard', 'common'],
+    'order_with_respect_to': ['users', 'common', 'clientes', 'expedientes', 'documentos', 'facturacion', 'calendario_fiscal', 'trafico', 'notaria', 'presupuestos', 'portal_cliente', 'comunicaciones', 'envios', 'laboral', 'contabilidad', 'firma', 'automatizaciones', 'rgpd', 'archivo_fisico', 'agenda_notarial', 'transparencia_hipotecaria', 'dashboard'],
     'icons': {
         'users.User': 'fas fa-users',
         'clientes.Cliente': 'fas fa-address-card',
@@ -249,8 +250,8 @@ JAZZMIN_SETTINGS = {
     'default_icon_parents': 'fas fa-chevron-circle-right',
     'default_icon_children': 'fas fa-circle',
     'related_modal_active': True,
-    'custom_css': None,
-    'custom_js': None,
+    'custom_css': 'css/admin_fix.css',
+    'custom_js': 'js/admin_fix.js',
     'use_google_fonts_cdn': True,
     'show_ui_builder': False,
     'changeform_format': 'horizontal_tabs',
@@ -278,7 +279,7 @@ JAZZMIN_UI_TWEAKS = {
     'sidebar_nav_compact_style': False,
     'sidebar_nav_legacy_style': False,
     'sidebar_nav_flat_style': False,
-    'theme': 'default',
+    'theme': 'zephyr',
     'default_theme_mode': 'auto',
     'button_classes': {
         'primary': 'btn-warning',

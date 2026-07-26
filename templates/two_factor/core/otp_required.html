@@ -1,0 +1,19 @@
+{% extends "two_factor/_base_focus.html" %}
+{% load i18n %}
+
+{% block twofactor_content %}
+    <h1 class="h5 text-center mb-3">{% block title %}{% trans "Permission Denied" %}{% endblock %}</h1>
+
+    <p class="text-muted small">{% blocktrans trimmed %}The page you requested, enforces users to verify using
+        two-factor authentication for security reasons. You need to enable these
+        security features in order to access this page.{% endblocktrans %}</p>
+
+    <p class="text-muted small">{% blocktrans trimmed %}Two-factor authentication is not enabled for your
+        account. Enable two-factor authentication for enhanced account
+        security.{% endblocktrans %}</p>
+
+    <div class="d-flex gap-2">
+        <a href="javascript:history.go(-1)" class="btn btn-outline-secondary flex-fill">{% trans "Go back" %}</a>
+        <a href="{% url 'two_factor:setup' %}" class="btn btn-primary flex-fill">{% trans "Enable Two-Factor Authentication" %}</a>
+    </div>
+{% endblock %}

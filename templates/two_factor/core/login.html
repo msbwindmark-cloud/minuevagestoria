@@ -1,0 +1,48 @@
+{% extends "two_factor/_base_focus.html" %}
+{% load i18n two_factor_tags jazzmin %}
+
+{% block extrahead %}
+    {{ block.super }}
+    {{ form.media }}
+{% endblock %}
+
+{% block twofactor_content %}
+    <h1 class="h5 text-center mb-3">{% block title %}{% trans "Login" %}{% endblock %}</h1>
+
+    {% if wizard.steps.current == 'auth' %}
+        <p class="text-muted small mb-3">{% blocktrans %}Enter your credentials.{% endblocktrans %}</p>
+    {% elif wizard.steps.current == 'token' %}
+        <p>{{ device|as_verbose_action }}</p>
+    {% elif wizard.steps.current == 'backup' %}
+        <p class="text-muted small mb-3">{% blocktrans trimmed %}Use this form for entering backup tokens for logging in.
+          These tokens have been generated for you to print and keep safe. Please
+          enter one of these backup tokens to login to your account.{% endblocktrans %}</p>
+    {% endif %}
+
+    <form action="" method="post">
+        {% csrf_token %}
+        {% include "two_factor/_wizard_forms.html" %}
+        <input type="submit" value="" hidden />
+
+        {% if other_devices %}
+            <p class="small mt-3">{% trans "Or, alternatively, use one of your other authentication methods:" %}</p>
+            {% for other in other_devices %}
+                <button name="challenge_device" value="{{ other.persistent_id }}" class="btn btn-outline-secondary btn-sm w-100 mb-1" type="submit">{{ other|as_action }}</button>
+            {% endfor %}
+        {% endif %}
+
+        {% include "two_factor/_wizard_actions.html" %}
+
+        {% if backup_tokens %}
+            <hr>
+            <div class="backup_tokens_form">
+                <p class="small">{% trans "As a last resort, you can use a backup token:" %}</p>
+                <button name="wizard_goto_step" type="submit" value="backup" class="btn btn-sm btn-warning w-100">{% trans "Use Backup Token" %}</button>
+            </div>
+        {% endif %}
+    </form>
+
+    <div class="text-center mt-3">
+        <a href="{% url 'password_reset' %}" class="text-muted small">¿Olvidaste tu contraseña?</a>
+    </div>
+{% endblock %}
