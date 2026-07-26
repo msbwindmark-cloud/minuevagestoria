@@ -57,6 +57,9 @@ Para no reinventar la rueda y lograr un acabado profesional:
    
  3. *Diseñar los modelos:* Empezar definiendo las bases de datos en models.py de cada app.
 
+ 
+
+
 
 
 
@@ -761,3 +764,35 @@ Con todo esto en mente, ¡tienes en tus manos el diseño de una de las herramien
 
 
 ----------------------------------------------------------------------------------------------------
+
+
+
+
+Categoría	Funcionalidad	Estado
+PDF	Generación real de PDFs (weasyprint)	No instalado ni implementado
+Email/WhatsApp	Envío real transaccional (django-anymail, twilio)	Solo servicios esqueleto
+Pagos	Integración real Stripe/Redsys	Solo modelo PagoEnLinea + servicio esqueleto
+Firma	Firma masiva con .pfx/.p12 (pyHanko)	Solo modelos + servicio esqueleto
+OCR	Lectura automática DNI/facturas	Solo servicio esqueleto
+Tareas asíncronas	Celery + Redis para avisos masivos	No instalado
+REST API	djangorestframework	No instalado
+RPA	Bots Selenium/Playwright para AEAT/SS	Solo modelos
+Conciliación bancaria	Importación real Norma43	Solo servicio esqueleto
+ANCERT/SIGNO	Conexión telemática notarial	Solo servicio esqueleto
+Veri*Factu/TicketBAI	Envío real a Hacienda	Campos en Factura pero sin integración real
+Frontend avanzado	Ficha 360° cliente, recepción facturas email, generador autorizaciones, etc.	No implementado
+Workflows	Presupuesto→Expediente, envío masivo modelos, pay-by-link	Modelos OK, sin UI
+Notificaciones DEHú	Lector automático buzones administración	No implementado
+IA/ML	Clasificación gastos, chatbot, análisis predictivo	No implementado
+Multi-oficina	Soporte multiorganización / marca blanca	No implementado
+Excel/Reportes	pandas/openpyxl	No instalado
+Certificados	Trazabilidad uso, renovación automática	Modelo hecho, sin workflow
+Alertas	Sin actividad, desviación interanual, inspecciones	Modelos parciales
+PDF utils	Splitter/unificador, etiquetas QR	No implementado
+Sustituciones	Modo vacaciones / delegación temporal	No implementado
+Validador NIF/IBAN	En tiempo real en formularios	No implementado
+
+
+
+pip install --no-cache-dir -r requirements.txt
+

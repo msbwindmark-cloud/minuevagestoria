@@ -1,5 +1,8 @@
 import json
 from decimal import Decimal
+from datetime import datetime
+import urllib.request
+import urllib.error
 from django.shortcuts import render
 from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
@@ -34,7 +37,22 @@ def kanban_actualizar_estado(request):
 
 
 def home(request):
+    now = datetime.now()
+    dias = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo']
+    meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
+             'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']
+
+    try:
+        req = urllib.request.Request('https://wttr.in?format=%t', headers={'User-Agent': 'curl/7.68.0'})
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            temperatura = resp.read().decode('utf-8').strip()
+    except Exception:
+        temperatura = '--'
+
     context = {
+        'fecha_completa': f"{dias[now.weekday()]}, {now.day} de {meses[now.month-1]} de {now.year}",
+        'hora_actual': now.strftime('%H:%M:%S'),
+        'temperatura': temperatura,
         'total_clientes': Cliente.objects.filter(is_active=True).count(),
         'expedientes_pendientes': Expediente.objects.exclude(estado='FINALIZADO').exclude(estado='CANCELADO').count(),
         'facturas_pendientes': Factura.objects.filter(estado='PENDIENTE').count(),

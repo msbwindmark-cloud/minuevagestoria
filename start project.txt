@@ -18,6 +18,8 @@ https://github.com/msbwindmark-cloud/minuevagestoria.git
 
 https://minuevagestoria.pythonanywhere.com/
 
+pip install --no-cache-dir -r requirements.txt
+
 
 
 
