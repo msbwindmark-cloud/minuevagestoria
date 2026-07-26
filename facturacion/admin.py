@@ -1,5 +1,9 @@
 from django.contrib import admin
 from .models import Factura, LineaFactura, Impuesto, CobroRecurrente, RemesaSEPA, PagoEnLinea, ExportacionContable
+from common.admin_actions import (
+    descargar_pdf, generar_pdf_y_guardar, enviar_por_email,
+    enviar_por_whatsapp, marcar_como_enviado_hacienda,
+)
 
 
 class LineaFacturaInline(admin.TabularInline):
@@ -14,6 +18,7 @@ class FacturaAdmin(admin.ModelAdmin):
     search_fields = ['numero', 'cliente__nombre_razon_social', 'cliente__nif_cif']
     inlines = [LineaFacturaInline]
     date_hierarchy = 'fecha_emision'
+    actions = [descargar_pdf, generar_pdf_y_guardar, enviar_por_email, enviar_por_whatsapp, marcar_como_enviado_hacienda]
     fieldsets = (
         ('Datos principales', {'fields': ('numero', 'cliente', 'tipo', 'estado')}),
         ('Fechas', {'fields': ('fecha_emision', 'fecha_vencimiento', 'pagada_fecha')}),

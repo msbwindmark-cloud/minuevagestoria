@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ cliente.nombre_razon_social }} - Minotaria{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="card shadow-sm border-warning">
+            <div class="card-body d-flex justify-content-between align-items-center py-2">
+                <div>
+                    <h4 class="mb-0"><i class="bi bi-person-badge text-warning"></i> {{ cliente.nombre_razon_social }}</h4>
+                    <small class="text-muted">{{ cliente.nif_cif }} · <span class="badge bg-{% if cliente.tipo == 'PARTICULAR' %}info{% elif cliente.tipo == 'AUTONOMO' %}warning{% else %}success{% endif %}">{{ cliente.get_tipo_display }}</span></small>
+                </div>
+                <div>
+                    <a href="{% url 'admin:clientes_cliente_change' cliente.id %}" class="btn btn-outline-warning btn-sm"><i class="bi bi-pencil"></i> Editar</a>
+                    <a href="{% url 'core:buscador' %}?q={{ cliente.nif_cif }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-search"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-2 mb-3">
+    <div class="col-md-3 col-6"><div class="card shadow-sm text-center py-2"><h5 class="text-warning mb-0">{{ exp_count }}</h5><small class="text-muted">Expedientes</small></div></div>
+    <div class="col-md-3 col-6"><div class="card shadow-sm text-center py-2"><h5 class="text-primary mb-0">{{ fact_count }}</h5><small class="text-muted">Facturas</small></div></div>
+    <div class="col-md-3 col-6"><div class="card shadow-sm text-center py-2"><h5 class="text-success mb-0">{{ total_facturado|floatformat:0 }}€</h5><small class="text-muted">Facturado</small></div></div>
+    <div class="col-md-3 col-6"><div class="card shadow-sm text-center py-2"><h5 class="text-info mb-0">{{ total_horas }}</h5><small class="text-muted">Minutos dedicados</small></div></div>
+</div>
+
+<div class="row g-3">
+    <!-- Datos fiscales -->
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white"><strong><i class="bi bi-info-circle text-warning"></i> Datos Fiscales</strong></div>
+            <div class="card-body py-2">
+                <table class="table table-sm mb-0">
+                    <tr><td>Email</td><td>{{ cliente.email|default:"-" }}</td></tr>
+                    <tr><td>Teléfono</td><td>{{ cliente.telefono|default:"-" }}</td></tr>
+                    <tr><td>Dirección</td><td><small>{{ cliente.direccion|default:"-"|truncatechars:40 }}</small></td></tr>
+                    <tr><td>IBAN</td><td><small class="text-monospace">{{ cliente.iban|default:"-"|truncatechars:25 }}</small></td></tr>
+                    <tr><td>Tags</td><td>{{ cliente.tags|default:"-" }}</td></tr>
+                    <tr><td>RGPD</td><td>{% if cliente.acepto_rgpd %}<span class="badge bg-success">Aceptado</span>{% else %}<span class="badge bg-danger">Pendiente</span>{% endif %}</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Últimos expedientes -->
+    <div class="col-md-8">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white d-flex justify-content-between">
+                <strong><i class="bi bi-folder2 text-warning"></i> Expedientes</strong>
+                <a href="{% url 'admin:expedientes_expediente_add' %}?cliente={{ cliente.id }}" class="btn btn-sm btn-warning">+ Nuevo</a>
+            </div>
+            <div class="list-group list-group-flush" style="max-height:250px;overflow-y:auto;">
+                {% for e in expedientes %}
+                <a href="{% url 'admin:expedientes_expediente_change' e.id %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-1">
+                    <div><small class="fw-bold">{{ e.codigo }}</small> <small class="text-muted">{{ e.get_tipo_tramite_display }}</small></div>
+                    <span class="badge bg-{% if e.estado == 'FINALIZADO' %}success{% elif e.estado == 'CANCELADO' %}danger{% elif e.estado == 'PENDIENTE_DOC' %}warning{% else %}primary{% endif %}">{{ e.get_estado_display }}</span>
+                </a>
+                {% empty %}
+                <div class="text-muted text-center py-3">Sin expedientes</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-1">
+    <!-- Facturas -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white"><strong><i class="bi bi-cash-coin text-warning"></i> Últimas Facturas</strong></div>
+            <div class="table-responsive" style="max-height:200px;overflow-y:auto;">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Nº</th><th>Fecha</th><th>Total</th><th>Estado</th></tr></thead>
+                    <tbody>{% for f in facturas %}
+                        <tr>
+                            <td><a href="{% url 'admin:facturacion_factura_change' f.id %}">{{ f.numero }}</a></td>
+                            <td><small>{{ f.fecha_emision|date:"d/m/Y" }}</small></td>
+                            <td>{{ f.total|floatformat:2 }}€</td>
+                            <td><span class="badge bg-{% if f.estado == 'PAGADA' %}success{% elif f.estado == 'VENCIDA' %}danger{% else %}warning{% endif %}">{{ f.get_estado_display }}</span></td>
+                        </tr>
+                    {% empty %}<tr><td colspan="4" class="text-center text-muted">Sin facturas</td></tr>{% endfor %}</tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Próximos vencimientos -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white"><strong><i class="bi bi-calendar text-warning"></i> Vencimientos</strong></div>
+            <div class="table-responsive" style="max-height:200px;overflow-y:auto;">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Concepto</th><th>Fecha</th><th>Importe</th><th>Estado</th></tr></thead>
+                    <tbody>{% for v in vencimientos %}
+                        <tr>
+                            <td><small>{{ v.nombre|truncatechars:30 }}</small></td>
+                            <td><small>{{ v.fecha_limite|date:"d/m/Y" }}</small></td>
+                            <td>{% if v.importe %}{{ v.importe|floatformat:2 }}€{% endif %}</td>
+                            <td><span class="badge bg-{% if v.estado == 'PAGADO' %}success{% elif v.estado == 'VENCIDO' %}danger{% else %}warning{% endif %}">{{ v.get_estado_display }}</span></td>
+                        </tr>
+                    {% empty %}<tr><td colspan="4" class="text-center text-muted">Sin vencimientos</td></tr>{% endfor %}</tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-1">
+    <!-- Alertas -->
+    {% if alertas %}
+    <div class="col-12">
+        <div class="card shadow-sm border-danger">
+            <div class="card-header bg-danger text-white"><strong><i class="bi bi-exclamation-triangle"></i> Alertas activas</strong></div>
+            <div class="list-group list-group-flush">
+                {% for a in alertas %}
+                <div class="list-group-item d-flex justify-content-between align-items-center py-1">
+                    <span><span class="badge bg-{% if a.severidad == 'CRITICA' %}danger{% elif a.severidad == 'ALTA' %}warning{% else %}info{% endif %} me-2">{{ a.get_severidad_display }}</span>{{ a.mensaje|truncatechars:80 }}</span>
+                    <small class="text-muted">{{ a.fecha_alerta|date:"d/m/Y" }}</small>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="row g-3 mt-1">
+    <!-- Documentos recientes -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white"><strong><i class="bi bi-file-earmark text-warning"></i> Documentos</strong></div>
+            <div class="list-group list-group-flush" style="max-height:200px;overflow-y:auto;">
+                {% for d in documentos %}
+                <div class="list-group-item py-1 d-flex justify-content-between">
+                    <small><span class="badge bg-secondary">{{ d.get_tipo_display }}</span> {{ d.descripcion|default:""|truncatechars:40 }}</small>
+                    <small class="text-muted">{{ d.fecha_subida|date:"d/m/Y" }}</small>
+                </div>
+                {% empty %}<div class="text-muted text-center py-2">Sin documentos</div>{% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Comunicaciones -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white"><strong><i class="bi bi-chat-dots text-warning"></i> Comunicaciones</strong></div>
+            <div class="list-group list-group-flush" style="max-height:200px;overflow-y:auto;">
+                {% for c in comunicaciones %}
+                <div class="list-group-item py-1">
+                    <small><span class="badge bg-{% if c.canal == 'EMAIL' %}primary{% elif c.canal == 'WHATSAPP' %}success{% else %}secondary{% endif %}">{{ c.get_canal_display }}</span>
+                    <strong>{{ c.asunto|default:""|truncatechars:30 }}</strong></small>
+                    <br><small class="text-muted">{{ c.fecha_envio|date:"d/m/Y H:i" }}</small>
+                </div>
+                {% empty %}<div class="text-muted text-center py-2">Sin comunicaciones</div>{% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

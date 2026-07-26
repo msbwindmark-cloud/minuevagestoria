@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 2cm; }
+  body { font-family: 'DejaVu Sans', sans-serif; font-size: 10pt; color: #333; }
+  .header { display: flex; justify-content: space-between; margin-bottom: 30px; }
+  .header .empresa h2 { color: #d4a017; margin: 0; }
+  .header .empresa p { margin: 2px 0; font-size: 9pt; }
+  .factura-info { background: #f5f5f5; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+  .factura-info table { width: 100%; }
+  .factura-info td { padding: 2px 5px; }
+  .cliente { margin-bottom: 20px; }
+  .cliente h4 { background: #d4a017; color: white; padding: 5px 10px; margin: 0; border-radius: 3px; font-size: 10pt; }
+  .cliente p { margin: 3px 10px; font-size: 9pt; }
+  table.lineas { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+  table.lineas th { background: #333; color: white; padding: 8px; text-align: left; font-size: 9pt; }
+  table.lineas td { padding: 6px 8px; border-bottom: 1px solid #ddd; font-size: 9pt; }
+  table.lineas tr:nth-child(even) { background: #f9f9f9; }
+  .totales { width: 300px; margin-left: auto; }
+  .totales table { width: 100%; }
+  .totales td { padding: 4px 8px; font-size: 9pt; }
+  .totales .total-row { font-weight: bold; font-size: 12pt; color: #d4a017; }
+  .footer { position: fixed; bottom: 0; font-size: 8pt; color: #999; text-align: center; width: 100%; border-top: 1px solid #ddd; padding-top: 5px; }
+  .qr { text-align: right; margin-top: 10px; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 3px; font-size: 8pt; }
+  .badge-pagada { background: #28a745; color: white; }
+  .badge-pendiente { background: #ffc107; color: black; }
+  .badge-vencida { background: #dc3545; color: white; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="empresa">
+      <h2>MINOTARIA</h2>
+      <p>Gestoría Integral</p>
+      <p>C/ Ejemplo 123, 28001 Madrid</p>
+      <p>NIF: B12345678</p>
+      <p>info@minotaria.es</p>
+    </div>
+    <div style="text-align:right;">
+      <h1 style="color:#d4a017; margin:0;">FACTURA</h1>
+      <p style="font-size:18pt; margin:0;">{{ factura.numero }}</p>
+    </div>
+  </div>
+
+  <div class="factura-info">
+    <table>
+      <tr><td><strong>Fecha emisión:</strong></td><td>{{ factura.fecha_emision|date:"d/m/Y" }}</td>
+          <td><strong>Estado:</strong></td>
+          <td><span class="badge badge-{{ factura.estado|lower }}">{{ factura.get_estado_display }}</span></td></tr>
+      <tr><td><strong>Fecha vencimiento:</strong></td><td>{{ factura.fecha_vencimiento|date:"d/m/Y" }}</td>
+          <td><strong>Método pago:</strong></td><td>{{ factura.get_metodo_pago_display|default:"-" }}</td></tr>
+      {% if factura.hash_verificacion %}
+      <tr><td><strong>Hash Veri*Factu:</strong></td><td colspan="3" style="font-size:8pt;">{{ factura.hash_verificacion }}</td></tr>
+      {% endif %}
+    </table>
+  </div>
+
+  <div class="cliente">
+    <h4>CLIENTE</h4>
+    <p><strong>{{ factura.cliente.nombre_razon_social }}</strong></p>
+    <p>NIF/CIF: {{ factura.cliente.nif_cif }}</p>
+    {% if factura.cliente.direccion %}<p>{{ factura.cliente.direccion }}</p>{% endif %}
+    <p>{{ factura.cliente.email|default:"" }} | {{ factura.cliente.telefono|default:"" }}</p>
+  </div>
+
+  <table class="lineas">
+    <thead>
+      <tr><th>Descripción</th><th style="text-align:center;">Cant.</th><th style="text-align:right;">Precio</th><th style="text-align:right;">Importe</th></tr>
+    </thead>
+    <tbody>
+      {% for linea in factura.lineas.all %}
+      <tr>
+        <td>{{ linea.descripcion }}</td>
+        <td style="text-align:center;">{{ linea.cantidad|floatformat:2 }}</td>
+        <td style="text-align:right;">{{ linea.precio_unitario|floatformat:2 }} €</td>
+        <td style="text-align:right;">{{ linea.importe|floatformat:2 }} €</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="totales">
+    <table>
+      <tr><td>Base Imponible</td><td style="text-align:right;">{{ factura.base_imponible|floatformat:2 }} €</td></tr>
+      <tr><td>IVA ({{ factura.iva|floatformat:0 }}%)</td><td style="text-align:right;">{{ iva_importe|floatformat:2 }} €</td></tr>
+      {% if factura.irpf > 0 %}
+      <tr><td>IRPF ({{ factura.irpf|floatformat:0 }}%)</td><td style="text-align:right;">-{{ irpf_importe|floatformat:2 }} €</td></tr>
+      {% endif %}
+      <tr class="total-row"><td><strong>TOTAL</strong></td><td style="text-align:right;"><strong>{{ factura.total|floatformat:2 }} €</strong></td></tr>
+    </table>
+  </div>
+
+  {% if factura.qr_ticketbai %}
+  <div class="qr">
+    <img src="data:image/png;base64,{{ factura.qr_ticketbai }}" width="100" height="100" alt="QR TicketBAI">
+    <p style="font-size:7pt;">Código QR Veri*Factu</p>
+  </div>
+  {% endif %}
+
+  {% if factura.notas %}
+  <div style="margin-top:20px; padding:10px; background:#fff3cd; border-radius:3px; font-size:9pt;">
+    <strong>Notas:</strong><br>{{ factura.notas }}
+  </div>
+  {% endif %}
+
+  <div class="footer">
+    MINOTARIA - Gestoría Integral - NIF B12345678 - www.minotaria.es
+  </div>
+</body>
+</html>

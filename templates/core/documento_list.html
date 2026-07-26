@@ -1,0 +1,17 @@
+﻿{% extends 'base.html' %}{% load static %}
+{% block title %}Documentos - Minotaria{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h4 class="mb-0"><i class="bi bi-file-earmark-text text-warning"></i> Documentos</h4>
+<a href="{% url 'core:documento_upload' %}" class="btn btn-warning btn-sm"><i class="bi bi-upload"></i> Subir</a></div>
+<form class="row g-2 mb-3"><div class="col-md-4"><input type="text" name="q" class="form-control form-control-sm" placeholder="Buscar..."></div>
+<div class="col-md-2"><button class="btn btn-warning btn-sm w-100">Filtrar</button></div></form>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-sm table-hover mb-0">
+<thead class="table-warning"><tr><th>Archivo</th><th>Cliente</th><th>Tipo</th><th>Fecha</th><th></th></tr></thead>
+<tbody>{% for d in object_list %}<tr>
+<td><a href="{{ d.archivo.url }}" target="_blank"><i class="bi bi-file-earmark-pdf"></i> {{ d.archivo.name|slice:"30" }}</a></td>
+<td><a href="{% url 'core:ficha_cliente' d.cliente.id %}">{{ d.cliente.nombre_razon_social }}</a></td>
+<td><span class="badge bg-secondary">{{ d.get_tipo_display|default:d.tipo }}</span></td>
+<td>{{ d.fecha_subida|date:"d/m/Y" }}</td>
+<td><a href="{% url 'admin:documentos_documento_change' d.id %}" class="btn btn-outline-warning btn-sm py-0">✎</a></td>
+</tr>{% empty %}<tr><td colspan="5" class="text-center text-muted py-4">Sin documentos</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

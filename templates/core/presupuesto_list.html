@@ -1,0 +1,15 @@
+﻿{% extends 'base.html' %}{% load static %}
+{% block title %}Presupuestos - Minotaria{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h4 class="mb-0"><i class="bi bi-file-check text-warning"></i> Presupuestos</h4>
+<a href="{% url 'admin:presupuestos_presupuesto_add' %}" class="btn btn-warning btn-sm">+ Nuevo</a></div>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-sm table-hover mb-0">
+<thead class="table-warning"><tr><th>Concepto</th><th>Cliente</th><th>Importe</th><th>Estado</th><th>Acciones</th></tr></thead>
+<tbody>{% for p in object_list %}<tr>
+<td>{{ p.concepto|truncatechars:40 }}</td>
+<td><a href="{% url 'core:ficha_cliente' p.cliente.id %}">{{ p.cliente.nombre_razon_social }}</a></td>
+<td>{% if p.total %}{{ p.total|floatformat:2 }}€{% else %}{{ p.importe|floatformat:2 }}€{% endif %}</td>
+<td><span class="badge bg-{% if p.estado == 'ACEPTADO' %}success{% elif p.estado == 'RECHAZADO' %}danger{% else %}warning{% endif %}">{{ p.get_estado_display|default:p.estado }}</span></td>
+<td>{% if p.estado == 'PENDIENTE' or p.estado == 'ENVIADO' %}<a href="{% url 'core:presupuesto_convertir' p.id %}" class="btn btn-success btn-sm py-0">Convertir</a>{% else %}-{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="5" class="text-center text-muted py-4">Sin presupuestos</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

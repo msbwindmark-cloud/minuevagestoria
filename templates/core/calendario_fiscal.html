@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Calendario Fiscal - Minotaria{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0"><i class="bi bi-calendar3 text-warning"></i> Calendario Fiscal</h4>
+    <span class="badge bg-warning text-dark">{{ hoy|date:"d/m/Y" }}</span>
+</div>
+
+<div class="row g-3">
+    <!-- Alertas críticas -->
+    {% if alertas_criticas %}
+    <div class="col-12">
+        <div class="card shadow-sm border-danger">
+            <div class="card-header bg-danger text-white"><strong><i class="bi bi-exclamation-triangle"></i> Alertas críticas ({{ alertas_criticas.count }})</strong></div>
+            <div class="list-group list-group-flush">
+                {% for a in alertas_criticas %}
+                <div class="list-group-item list-group-item-danger py-1 d-flex justify-content-between">
+                    <span><strong>{{ a.cliente }}</strong>: {{ a.mensaje|truncatechars:80 }}</span>
+                    <small>{{ a.fecha_alerta|date:"d/m/Y" }}</small>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Vencidos -->
+    {% if vencidos %}
+    <div class="col-12">
+        <div class="card shadow-sm border-danger">
+            <div class="card-header bg-danger text-white"><strong><i class="bi bi-clock-history"></i> Vencidos ({{ vencidos.count }})</strong></div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Cliente</th><th>Concepto</th><th>Fecha</th><th>Importe</th></tr></thead>
+                    <tbody>{% for v in vencidos %}
+                        <tr class="table-danger">
+                            <td><a href="{% url 'core:ficha_cliente' v.cliente.id %}">{{ v.cliente.nombre_razon_social }}</a></td>
+                            <td><small>{{ v.nombre }}</small></td>
+                            <td>{{ v.fecha_limite|date:"d/m/Y" }}</td>
+                            <td>{% if v.importe %}{{ v.importe|floatformat:2 }}€{% endif %}</td>
+                        </tr>
+                    {% endfor %}</tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Próximos 15 días -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning text-dark"><strong><i class="bi bi-bell"></i> Próximos 15 días</strong></div>
+            <div class="table-responsive" style="max-height:300px;overflow-y:auto;">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Fecha</th><th>Cliente</th><th>Concepto</th><th>Modelo</th></tr></thead>
+                    <tbody>
+                        {% regroup vencimientos_proximos by fecha_limite as grouped %}
+                        {% for grupo in grouped %}
+                            {% for v in grupo.list %}
+                            <tr>
+                                <td><strong>{{ grupo.grouper|date:"d/m" }}</strong></td>
+                                <td><a href="{% url 'core:ficha_cliente' v.cliente.id %}">{{ v.cliente.nombre_razon_social }}</a></td>
+                                <td><small>{{ v.nombre|truncatechars:35 }}</small></td>
+                                <td><span class="badge bg-info">{{ v.modelo_oficial|default:"-" }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">No hay vencimientos próximos</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resumen por modelo -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white"><strong><i class="bi bi-pie-chart text-warning"></i> Resumen por Modelo</strong></div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Modelo</th><th>Total</th><th>Pendientes</th></tr></thead>
+                    <tbody>{% for m in resumen_modelos %}
+                        <tr>
+                            <td><strong>{{ m.modelo_oficial|default:"Sin modelo" }}</strong></td>
+                            <td>{{ m.total }}</td>
+                            <td>{% if m.pendientes > 0 %}<span class="badge bg-warning">{{ m.pendientes }}</span>{% else %}<span class="badge bg-success">0</span>{% endif %}</td>
+                        </tr>
+                    {% empty %}<tr><td colspan="3" class="text-center text-muted">Sin datos</td></tr>{% endfor %}</tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mt-3">
+    <div class="card-header bg-white"><strong><i class="bi bi-list"></i> Todos los vencimientos del mes ({{ inicio_mes|date:"F Y" }})</strong></div>
+    <div class="table-responsive" style="max-height:400px;overflow-y:auto;">
+        <table class="table table-sm table-hover mb-0">
+            <thead><tr><th>Fecha</th><th>Cliente</th><th>Concepto</th><th>Importe</th><th>Estado</th></tr></thead>
+            <tbody>
+                {% regroup vencimientos_mes by fecha_limite as grouped %}
+                {% for grupo in grouped %}
+                    {% for v in grupo.list %}
+                    <tr>
+                        <td>{{ grupo.grouper|date:"d/m/Y" }}</td>
+                        <td><a href="{% url 'core:ficha_cliente' v.cliente.id %}">{{ v.cliente.nombre_razon_social }}</a></td>
+                        <td><small>{{ v.nombre|truncatechars:40 }}</small></td>
+                        <td>{% if v.importe %}{{ v.importe|floatformat:2 }}€{% endif %}</td>
+                        <td><span class="badge bg-{% if v.estado == 'PAGADO' %}success{% elif v.estado == 'VENCIDO' %}danger{% elif v.estado == 'PRESENTADO' %}info{% else %}warning{% endif %}">{{ v.get_estado_display }}</span></td>
+                    </tr>
+                    {% endfor %}
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-3">No hay vencimientos este mes</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

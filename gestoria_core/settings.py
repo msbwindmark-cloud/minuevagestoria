@@ -45,6 +45,9 @@ INSTALLED_APPS = [
     'archivo_fisico',
     'agenda_notarial',
     'transparencia_hipotecaria',
+    'api',
+    'rest_framework',
+    'corsheaders',
 ]
 
 MIDDLEWARE = [
@@ -52,6 +55,7 @@ MIDDLEWARE = [
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django_otp.middleware.OTPMiddleware',
@@ -289,3 +293,61 @@ JAZZMIN_UI_TWEAKS = {
 TWO_FACTOR_PATCH_ADMIN = True
 TWO_FACTOR_REMEMBER_COOKIE_AGE = 3600 * 24 * 30
 TWO_FACTOR_FORCE_OTP_ADMIN = True
+
+# ─── Celery ──────────────────────────────────────────────────────────────
+CELERY_BROKER_URL = config('CELERY_BROKER_URL', default='redis://localhost:6379/0')
+CELERY_RESULT_BACKEND = config('CELERY_RESULT_BACKEND', default='redis://localhost:6379/0')
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_RESULT_SERIALIZER = 'json'
+CELERY_TIMEZONE = 'Europe/Madrid'
+CELERY_BEAT_SCHEDULE = {
+    'enviar-recordatorios-vencimientos': {
+        'task': 'gestoria_core.tasks.enviar_recordatorios_vencimientos_task',
+        'schedule': 3600 * 12,  # cada 12 horas
+    },
+    'alertar-clientes-sin-actividad': {
+        'task': 'gestoria_core.tasks.alertar_clientes_sin_actividad_task',
+        'schedule': 3600 * 24,  # cada 24 horas
+    },
+}
+
+# ─── Django REST Framework ───────────────────────────────────────────────
+REST_FRAMEWORK = {
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+        'rest_framework.authentication.BasicAuthentication',
+    ],
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 50,
+    'DEFAULT_FILTER_BACKENDS': ['django_filters.rest_framework.DjangoFilterBackend'],
+}
+
+# ─── CORS ────────────────────────────────────────────────────────────────
+CORS_ALLOW_ALL_ORIGINS = DEBUG
+CORS_ALLOWED_ORIGINS = config('CORS_ALLOWED_ORIGINS', default='http://localhost:8000').split(',')
+
+# ─── AnyMail ─────────────────────────────────────────────────────────────
+ANYMAIL = {
+    'MAILGUN_API_KEY': config('MAILGUN_API_KEY', default=''),
+    'MAILGUN_SENDER_DOMAIN': config('MAILGUN_SENDER_DOMAIN', default=''),
+}
+EMAIL_BACKEND = config('EMAIL_BACKEND', default='django.core.mail.backends.console.EmailBackend')
+DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='Minotaria <noreply@minotaria.es>')
+
+# ─── WeasyPrint ──────────────────────────────────────────────────────────
+WEASYPRINT_BASE_URL = BASE_DIR
+
+# ─── Twilio (WhatsApp) ───────────────────────────────────────────────────
+TWILIO_ACCOUNT_SID = config('TWILIO_ACCOUNT_SID', default='')
+TWILIO_AUTH_TOKEN = config('TWILIO_AUTH_TOKEN', default='')
+TWILIO_WHATSAPP_NUMBER = config('TWILIO_WHATSAPP_NUMBER', default='')
+
+# ─── Stripe ──────────────────────────────────────────────────────────────
+STRIPE_API_KEY = config('STRIPE_API_KEY', default='')
+STRIPE_WEBHOOK_SECRET = config('STRIPE_WEBHOOK_SECRET', default='')
+
+# ─── ANCERT ──────────────────────────────────────────────────────────────
+ANCERT_API_URL = config('ANCERT_API_URL', default='')
+ANCERT_API_KEY = config('ANCERT_API_KEY', default='')

@@ -21,30 +21,85 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'core:home' %}">
-                            <i class="bi bi-speedometer2"></i> Dashboard
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-speedometer2"></i> Escritorio
                         </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'core:home' %}"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                            <li><a class="dropdown-item" href="{% url 'core:kanban' %}"><i class="bi bi-columns-gap"></i> Kanban</a></li>
+                            <li><a class="dropdown-item" href="{% url 'core:buscador' %}"><i class="bi bi-search"></i> Buscar (Ctrl+K)</a></li>
+                            <li><a class="dropdown-item" href="{% url 'core:calendario_fiscal' %}"><i class="bi bi-calendar3"></i> Calendario Fiscal</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-gear"></i> Admin</a></li>
+                        </ul>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'core:kanban' %}">
-                            <i class="bi bi-columns-gap"></i> Kanban
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-people"></i> Clientes
                         </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'core:buscador' %}?q="><i class="bi bi-search"></i> Buscar cliente</a></li>
+                            <li><a class="dropdown-item" href="{% url 'admin:clientes_cliente_changelist' %}"><i class="bi bi-list"></i> Todos los clientes</a></li>
+                            <li><a class="dropdown-item" href="{% url 'admin:clientes_cliente_add' %}"><i class="bi bi-plus-circle"></i> Nuevo cliente</a></li>
+                            <li><a class="dropdown-item" href="{% url 'core:mailing_masivo' %}"><i class="bi bi-envelope-paper"></i> Mailing masivo</a></li>
+                        </ul>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'core:buscador' %}">
-                            <i class="bi bi-search"></i> Buscar (Ctrl+K)
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-folder2"></i> Gestión
                         </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'core:expediente_list' %}"><i class="bi bi-folder2-open"></i> Expedientes</a></li>
+                            <li><a class="dropdown-item" href="{% url 'core:documento_list' %}"><i class="bi bi-file-earmark-text"></i> Documentos</a></li>
+                            <li><a class="dropdown-item" href="{% url 'core:documento_upload' %}"><i class="bi bi-upload"></i> Subir documento</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'core:factura_list' %}"><i class="bi bi-cash-coin"></i> Facturación</a></li>
+                            <li><a class="dropdown-item" href="{% url 'core:calculadora_retribucion' %}"><i class="bi bi-calculator"></i> Retrib. Especie</a></li>
+                        </ul>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'core:calculadora_retribucion' %}">
-                            <i class="bi bi-calculator"></i> Retrib. Especie
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-book"></i> Notaría
                         </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'core:protocolo_list' %}"><i class="bi bi-book"></i> Protocolos</a></li>
+                            <li><a class="dropdown-item" href="{% url 'core:escritura_list' %}"><i class="bi bi-file-text"></i> Escrituras</a></li>
+                            <li><a class="dropdown-item" href="{% url 'core:poliza_list' %}"><i class="bi bi-file-earmark"></i> Pólizas</a></li>
+                            <li><a class="dropdown-item" href="{% url 'core:ejv_list' %}"><i class="bi bi-bank"></i> Jurisdicción Voluntaria</a></li>
+                        </ul>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'admin:index' %}">
-                            <i class="bi bi-gear"></i> Admin
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-people"></i> Laboral
                         </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'core:trabajador_list' %}"><i class="bi bi-person-badge"></i> Trabajadores</a></li>
+                            <li><a class="dropdown-item" href="{% url 'core:nomina_list' %}"><i class="bi bi-cash"></i> Nóminas</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-truck"></i> Tráfico
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'core:vehiculo_list' %}"><i class="bi bi-truck"></i> Vehículos</a></li>
+                            <li><a class="dropdown-item" href="{% url 'core:multa_list' %}"><i class="bi bi-exclamation-triangle"></i> Multas</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-lightning"></i> Herramientas
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'core:alertas_list' %}"><i class="bi bi-exclamation-triangle"></i> Alertas</a></li>
+                            <li><a class="dropdown-item" href="{% url 'core:certificados_list' %}"><i class="bi bi-shield-check"></i> Certificados</a></li>
+                            <li><a class="dropdown-item" href="{% url 'core:sustitucion_list' %}"><i class="bi bi-arrow-left-right"></i> Sustituciones</a></li>
+                            <li><a class="dropdown-item" href="{% url 'core:rpa_list' %}"><i class="bi bi-robot"></i> Automatizaciones</a></li>
+                            <li><a class="dropdown-item" href="{% url 'core:ml_clasificacion' %}"><i class="bi bi-cpu"></i> Clasificación IA</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'core:calculadora_retribucion' %}"><i class="bi bi-calculator"></i> Retrib. Especie</a></li>
+                        </ul>
                     </li>
                 </ul>
                 <ul class="navbar-nav">

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Convertir Presupuesto - Minotaria{% endblock %}
+{% block content %}
+<div class="card shadow-sm"><div class="card-header bg-white"><h5 class="mb-0"><i class="bi bi-arrow-left-right text-warning"></i> Convertir Presupuesto en Expediente</h5></div>
+<div class="card-body">
+<p><strong>Cliente:</strong> {{ presupuesto.cliente.nombre_razon_social }}</p>
+<p><strong>Concepto:</strong> {{ presupuesto.concepto|default:"-" }}</p>
+<p><strong>Importe:</strong> {% if presupuesto.total %}{{ presupuesto.total|floatformat:2 }}€{% else %}{{ presupuesto.importe|floatformat:2 }}€{% endif %}</p>
+<form method="post">{% csrf_token %}
+<p class="text-muted">Se creará un nuevo expediente en estado <strong>Pendiente</strong> y se marcará el presupuesto como <strong>Aceptado</strong>.</p>
+<button type="submit" class="btn btn-success"><i class="bi bi-check-circle"></i> Confirmar y crear expediente</button>
+<a href="{% url 'core:presupuesto_list' %}" class="btn btn-outline-secondary">Cancelar</a>
+</form></div></div>
+{% endblock %}

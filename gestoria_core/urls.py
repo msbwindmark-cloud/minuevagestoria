@@ -9,6 +9,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('account/', include(tf_urls)),
     path('account/', include('django.contrib.auth.urls')),
+    path('api/', include('api.urls')),
 ]
 
 if settings.DEBUG:

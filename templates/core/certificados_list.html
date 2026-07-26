@@ -1,0 +1,12 @@
+﻿{% extends 'base.html' %}{% load static %}
+{% block title %}Certificados Digitales - Minotaria{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h4 class="mb-0"><i class="bi bi-shield-check text-warning"></i> Certificados Digitales</h4></div>
+{% if vencidos %}<div class="alert alert-danger"><strong>⚠ {{ vencidos.count }} certificados vencidos</strong> - Revisar renovación urgente</div>{% endif %}
+<div class="row g-3"><div class="col-md-6"><div class="card shadow-sm border-danger"><div class="card-header bg-danger text-white"><strong>Vencidos ({{ vencidos.count }})</strong></div>
+<div class="list-group list-group-flush">{% for c in vencidos %}<div class="list-group-item d-flex justify-content-between"><span><strong>{{ c.cliente.nombre_razon_social }}</strong> <small class="text-muted">Exp: {{ c.fecha_expiracion|date:"d/m/Y" }}</small></span>
+<a href="{% url 'admin:clientes_certificadodigital_change' c.id %}" class="btn btn-outline-danger btn-sm py-0">Renovar</a></div>{% empty %}<div class="text-muted text-center py-2">Ninguno</div>{% endfor %}</div></div></div>
+<div class="col-md-6"><div class="card shadow-sm border-warning"><div class="card-header bg-warning text-dark"><strong>Próximos a vencer ({{ proximos.count }})</strong></div>
+<div class="list-group list-group-flush">{% for c in proximos %}<div class="list-group-item d-flex justify-content-between"><span><strong>{{ c.cliente.nombre_razon_social }}</strong> <small>Exp: {{ c.fecha_expiracion|date:"d/m/Y" }}</small></span>
+<a href="{% url 'admin:clientes_certificadodigital_change' c.id %}" class="btn btn-outline-warning btn-sm py-0">Gestionar</a></div>{% empty %}<div class="text-muted text-center py-2">Ninguno próximo</div>{% endfor %}</div></div></div></div>
+{% endblock %}

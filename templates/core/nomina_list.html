@@ -1,0 +1,16 @@
+﻿{% extends 'base.html' %}{% load static %}
+{% block title %}Nóminas - Minotaria{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h4 class="mb-0"><i class="bi bi-cash text-warning"></i> Nóminas</h4>
+<a href="{% url 'admin:laboral_nomina_add' %}" class="btn btn-warning btn-sm">+ Nueva</a></div>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-sm table-hover mb-0">
+<thead class="table-warning"><tr><th>Trabajador</th><th>Empresa</th><th>Periodo</th><th>Bruto</th><th>Neto</th><th></th></tr></thead>
+<tbody>{% for n in object_list %}<tr>
+<td>{{ n.trabajador.nombre }} {{ n.trabajador.apellidos }}</td>
+<td>{{ n.trabajador.cliente_empresa.nombre_razon_social }}</td>
+<td>{{ n.mes }}/{{ n.anio }}</td>
+<td>{{ n.bruto|floatformat:2 }}€</td>
+<td>{{ n.neto|floatformat:2 }}€</td>
+<td><a href="{% url 'admin:laboral_nomina_change' n.id %}" class="btn btn-outline-warning btn-sm py-0">✎</a></td>
+</tr>{% empty %}<tr><td colspan="6" class="text-center text-muted py-4">Sin nóminas</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

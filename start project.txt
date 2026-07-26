@@ -1,3 +1,22 @@
+blackmonday191087@gmail.com
+
+
+minuevagestoria
+
+
+echo "# minuevagestoria" >> README.md
+git init
+git add README.md
+git commit -m "first commit"
+git branch -M main
+git remote add origin https://github.com/msbwindmark-cloud/minuevagestoria.git
+git push -u origin main
+
+
+
+
+
+
 echo "# misnuevosseguros" >> README.md
 git init
 git add README.md

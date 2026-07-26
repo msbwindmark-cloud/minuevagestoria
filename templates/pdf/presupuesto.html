@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 2cm; }
+  body { font-family: 'DejaVu Sans', sans-serif; font-size: 10pt; color: #333; }
+  .header { display: flex; justify-content: space-between; margin-bottom: 30px; }
+  .header .empresa h2 { color: #d4a017; margin: 0; }
+  .header .empresa p { margin: 2px 0; font-size: 9pt; }
+  .info-box { background: #f5f5f5; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+  .cliente { margin-bottom: 20px; }
+  .cliente h4 { background: #d4a017; color: white; padding: 5px 10px; margin: 0; border-radius: 3px; }
+  .cliente p { margin: 3px 10px; font-size: 9pt; }
+  table.lineas { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+  table.lineas th { background: #333; color: white; padding: 8px; text-align: left; font-size: 9pt; }
+  table.lineas td { padding: 6px 8px; border-bottom: 1px solid #ddd; font-size: 9pt; }
+  table.lineas tr:nth-child(even) { background: #f9f9f9; }
+  .totales { width: 300px; margin-left: auto; }
+  .totales td { padding: 4px 8px; font-size: 9pt; }
+  .total-row { font-weight: bold; font-size: 12pt; color: #d4a017; }
+  .footer { position: fixed; bottom: 0; font-size: 8pt; color: #999; text-align: center; width: 100%; border-top: 1px solid #ddd; padding-top: 5px; }
+  .validez { background: #e8f5e9; padding: 10px; border-radius: 3px; text-align: center; font-size: 9pt; margin-top: 20px; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="empresa">
+      <h2>MINOTARIA</h2>
+      <p>Gestoría Integral</p>
+      <p>C/ Ejemplo 123, 28001 Madrid</p>
+      <p>NIF: B12345678</p>
+      <p>info@minotaria.es</p>
+    </div>
+    <div style="text-align:right;">
+      <h1 style="color:#d4a017; margin:0;">PRESUPUESTO</h1>
+      <p style="font-size:18pt; margin:0;">{{ presupuesto.numero }}</p>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>Asunto:</strong> {{ presupuesto.asunto }}<br>
+    <strong>Fecha:</strong> {{ presupuesto.created_at|date:"d/m/Y" }}
+    {% if presupuesto.fecha_validez %} &nbsp;|&nbsp; <strong>Válido hasta:</strong> {{ presupuesto.fecha_validez|date:"d/m/Y" }}{% endif %}
+    &nbsp;|&nbsp; <strong>Estado:</strong> {{ presupuesto.get_estado_display }}
+  </div>
+
+  <div class="cliente">
+    <h4>CLIENTE</h4>
+    <p><strong>{{ presupuesto.cliente.nombre_razon_social }}</strong></p>
+    <p>NIF/CIF: {{ presupuesto.cliente.nif_cif }}</p>
+    {% if presupuesto.cliente.direccion %}<p>{{ presupuesto.cliente.direccion }}</p>{% endif %}
+  </div>
+
+  <table class="lineas">
+    <thead>
+      <tr><th>Descripción</th><th style="text-align:center;">Cant.</th><th style="text-align:right;">Precio</th><th style="text-align:right;">Importe</th></tr>
+    </thead>
+    <tbody>
+      {% for linea in presupuesto.lineas.all %}
+      <tr>
+        <td>{{ linea.descripcion }}</td>
+        <td style="text-align:center;">{{ linea.cantidad|floatformat:2 }}</td>
+        <td style="text-align:right;">{{ linea.precio_unitario|floatformat:2 }} €</td>
+        <td style="text-align:right;">{{ linea.importe|floatformat:2 }} €</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="totales">
+    <table>
+      <tr><td>Base Imponible</td><td style="text-align:right;">{{ presupuesto.base_imponible|floatformat:2 }} €</td></tr>
+      <tr><td>IVA ({{ presupuesto.iva|floatformat:0 }}%)</td><td style="text-align:right;">{{ iva_importe|floatformat:2 }} €</td></tr>
+      <tr class="total-row"><td><strong>TOTAL</strong></td><td style="text-align:right;"><strong>{{ presupuesto.total|floatformat:2 }} €</strong></td></tr>
+    </table>
+  </div>
+
+  {% if presupuesto.descripcion %}
+  <div style="margin-top:20px; padding:10px; background:#f5f5f5; border-radius:3px; font-size:9pt;">
+    <strong>Descripción:</strong><br>{{ presupuesto.descripcion }}
+  </div>
+  {% endif %}
+
+  <div class="validez">
+    <strong>Condiciones:</strong> Presupuesto válido durante 30 días. Aceptación sujeta a disponibilidad.<br>
+    IVA no incluido salvo que se indique lo contrario.
+  </div>
+
+  <div class="footer">
+    MINOTARIA - Gestoría Integral - NIF B12345678 - www.minotaria.es
+  </div>
+</body>
+</html>

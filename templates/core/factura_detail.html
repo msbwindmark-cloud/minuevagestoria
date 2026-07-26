@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Factura {{ object.numero }} - Minotaria{% endblock %}
+{% block content %}
+<div class="card shadow-sm"><div class="card-body d-flex justify-content-between align-items-center py-2">
+<h4 class="mb-0"><i class="bi bi-receipt text-warning"></i> Factura {{ object.numero }}</h4>
+<div><span class="badge bg-{% if object.estado == 'PAGADA' %}success{% elif object.estado == 'VENCIDA' %}danger{% else %}warning{% endif %} fs-6 me-2">{{ object.get_estado_display }}</span>
+<a href="{% url 'admin:facturacion_factura_change' object.id %}" class="btn btn-outline-warning btn-sm">Editar</a></div></div></div>
+<div class="row g-3 mt-1">
+<div class="col-md-5"><div class="card shadow-sm"><div class="card-header bg-white"><strong>Datos</strong></div>
+<div class="card-body py-2"><table class="table table-sm mb-0">
+<tr><td>Cliente</td><td><a href="{% url 'core:ficha_cliente' object.cliente.id %}">{{ object.cliente }}</a></td></tr>
+<tr><td>NIF</td><td>{{ object.cliente.nif_cif }}</td></tr>
+<tr><td>Fecha emisión</td><td>{{ object.fecha_emision|date:"d/m/Y" }}</td></tr>
+<tr><td>Fecha vencimiento</td><td>{{ object.fecha_vencimiento|date:"d/m/Y"|default:"-" }}</td></tr>
+<tr><td>Base imponible</td><td>{{ object.base_imponible|floatformat:2 }}€</td></tr>
+<tr><td>IVA</td><td>{{ object.iva|floatformat:2 }}€</td></tr>
+<tr><td><strong>Total</strong></td><td><strong>{{ object.total|floatformat:2 }}€</strong></td></tr>
+{% if object.hash_verificacion %}<tr><td>Hash</td><td><small class="text-muted text-monospace">{{ object.hash_verificacion|truncatechars:30 }}</small></td></tr>{% endif %}
+</table></div></div></div>
+<div class="col-md-7"><div class="card shadow-sm"><div class="card-header bg-white"><strong>Líneas</strong></div>
+<div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Concepto</th><th>Cant.</th><th>Precio</th><th>Subtotal</th></tr></thead>
+<tbody>{% for l in lineas %}<tr><td>{{ l.concepto }}</td><td>{{ l.cantidad|default:1 }}</td><td>{{ l.precio_unitario|floatformat:2 }}€</td><td>{{ l.subtotal|floatformat:2 }}€</td></tr>{% empty %}<tr><td colspan="4" class="text-muted text-center">Sin líneas</td></tr>{% endfor %}</tbody></table></div></div></div></div>
+{% endblock %}

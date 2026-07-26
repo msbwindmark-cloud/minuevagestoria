@@ -141,3 +141,32 @@ class ValidadorModelo(models.Model):
         ordering = ['-fecha_validacion']
     def __str__(self):
         return f'{self.get_modelo_display()} - {self.cliente} - {self.periodo}'
+
+
+class Sustitucion(models.Model):
+    gestor_origen = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                                      related_name='sustituciones_origen', verbose_name='Gestor sustituido')
+    gestor_destino = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                                       related_name='sustituciones_destino', verbose_name='Gestor sustituto')
+    fecha_inicio = models.DateField('Fecha inicio')
+    fecha_fin = models.DateField('Fecha fin')
+    motivo = models.CharField('Motivo', max_length=200, blank=True, null=True)
+    activa = models.BooleanField('Activa', default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Sustitución'
+        verbose_name_plural = 'Sustituciones'
+        ordering = ['-fecha_inicio']
+
+    def __str__(self):
+        return f'{self.gestor_origen} → {self.gestor_destino} ({self.fecha_inicio} - {self.fecha_fin})'
+
+    def aplicar(self):
+        count = Expediente.objects.filter(asignado_a=self.gestor_origen,
+            estado__in=['PENDIENTE_DOC', 'DOC_RECIBIDA', 'EN_PROCESO']).update(asignado_a=self.gestor_destino)
+        return count
+
+    def revertir(self):
+        self.activa = False
+        self.save()

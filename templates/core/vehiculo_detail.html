@@ -1,0 +1,18 @@
+﻿{% extends 'base.html' %}{% load static %}
+{% block title %}{{ object.matricula }} - Minotaria{% endblock %}
+{% block content %}
+<div class="card shadow-sm"><div class="card-body d-flex justify-content-between align-items-center py-2">
+<h4 class="mb-0"><i class="bi bi-truck text-warning"></i> {{ object.matricula }}</h4>
+<a href="{% url 'admin:trafico_vehiculo_change' object.id %}" class="btn btn-outline-warning btn-sm">Editar</a></div></div>
+<div class="row g-3 mt-1">
+<div class="col-md-5"><div class="card shadow-sm"><div class="card-header bg-white"><strong>Datos del vehículo</strong></div>
+<div class="card-body py-2"><table class="table table-sm mb-0">
+<tr><td>Cliente</td><td><a href="{% url 'core:ficha_cliente' object.cliente.id %}">{{ object.cliente }}</a></td></tr>
+<tr><td>Marca</td><td>{{ object.marca|default:"-" }}</td></tr>
+<tr><td>Modelo</td><td>{{ object.modelo|default:"-" }}</td></tr>
+<tr><td>ITV</td><td>{{ object.fecha_itv|date:"d/m/Y"|default:"-" }}</td></tr>
+</table></div></div></div>
+<div class="col-md-7"><div class="card shadow-sm"><div class="card-header bg-white"><strong>Multas ({{ multas|length }})</strong></div>
+<div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Fecha</th><th>Importe</th><th>Pagada</th></tr></thead>
+<tbody>{% for m in multas %}<tr><td>{{ m.fecha|date:"d/m/Y" }}</td><td>{{ m.importe|floatformat:2 }}€</td><td>{% if m.pagada %}<span class="badge bg-success">Sí{% else %}<span class="badge bg-danger">No{% endif %}</span></td></tr>{% empty %}<tr><td colspan="3" class="text-muted text-center">Sin multas</td></tr>{% endfor %}</tbody></table></div></div></div></div>
+{% endblock %}

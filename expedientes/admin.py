@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Expediente, HistorialExpediente, PlantillaChecklist, ChecklistTarea, TimeEntry, VistaGuardada, ValidadorModelo
+from .models import Expediente, HistorialExpediente, PlantillaChecklist, ChecklistTarea, TimeEntry, VistaGuardada, ValidadorModelo, Sustitucion
 
 
 class HistorialExpedienteInline(admin.TabularInline):
@@ -71,3 +71,11 @@ class ValidadorModeloAdmin(admin.ModelAdmin):
     list_display = ['cliente', 'modelo', 'periodo', 'valido', 'errores', 'advertencias', 'fecha_validacion']
     list_filter = ['valido', 'modelo']
     search_fields = ['cliente__nombre_razon_social']
+
+
+@admin.register(Sustitucion)
+class SustitucionAdmin(admin.ModelAdmin):
+    list_display = ['gestor_origen', 'gestor_destino', 'fecha_inicio', 'fecha_fin', 'activa']
+    list_filter = ['activa']
+    search_fields = ['gestor_origen__email', 'gestor_destino__email']
+    date_hierarchy = 'fecha_inicio'

@@ -1,0 +1,18 @@
+﻿{% extends 'base.html' %}{% load static %}
+{% block title %}Alertas - Minotaria{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h4 class="mb-0"><i class="bi bi-exclamation-triangle text-warning"></i> Alertas y Requerimientos</h4></div>
+<div class="row g-2 mb-3"><div class="col-md-4"><input type="text" name="q" class="form-control form-control-sm" placeholder="Buscar..." form="filtro"></div>
+<div class="col-md-3"><select name="severidad" class="form-select form-select-sm" form="filtro"><option value="">Todas</option>{% for k,v in severidad_choices %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+<div class="col-md-2"><button class="btn btn-warning btn-sm w-100" form="filtro">Filtrar</button></div></div>
+<form id="filtro" method="get"></form>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-sm table-hover mb-0">
+<thead class="table-warning"><tr><th>Cliente</th><th>Mensaje</th><th>Severidad</th><th>Fecha</th><th></th></tr></thead>
+<tbody>{% for a in object_list %}<tr class="table-{% if a.severidad == 'CRITICA' %}danger{% elif a.severidad == 'ALTA' %}warning{% endif %}">
+<td><a href="{% url 'core:ficha_cliente' a.cliente.id %}">{{ a.cliente.nombre_razon_social }}</a></td>
+<td><small>{{ a.mensaje|truncatechars:80 }}</small></td>
+<td><span class="badge bg-{% if a.severidad == 'CRITICA' %}danger{% elif a.severidad == 'ALTA' %}warning{% else %}info{% endif %}">{{ a.get_severidad_display }}</span></td>
+<td>{{ a.fecha_alerta|date:"d/m/Y" }}</td>
+<td><a href="{% url 'admin:calendario_fiscal_alertafiscal_change' a.id %}" class="btn btn-outline-warning btn-sm py-0">✎</a></td>
+</tr>{% empty %}<tr><td colspan="5" class="text-center text-muted py-4">Sin alertas activas</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

@@ -88,3 +88,20 @@ class NotaRapida(models.Model):
 
     def __str__(self):
         return f'{self.get_tipo_display()} - {self.cliente} - {self.fecha.strftime("%d/%m/%Y %H:%M")}'
+
+
+class Organizacion(models.Model):
+    nombre = models.CharField('Nombre', max_length=255)
+    slug = models.SlugField(unique=True)
+    logo = models.ImageField('Logo', upload_to='organizaciones/logos/', blank=True, null=True)
+    dominio = models.CharField('Dominio personalizado', max_length=255, blank=True, null=True)
+    colores = models.CharField('Colores personalizados (JSON)', max_length=500, blank=True, null=True)
+    activo = models.BooleanField('Activo', default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Organización'
+        verbose_name_plural = 'Organizaciones'
+
+    def __str__(self):
+        return self.nombre

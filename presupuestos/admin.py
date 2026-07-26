@@ -1,5 +1,6 @@
 from django.contrib import admin
 from .models import Presupuesto, LineaPresupuesto, PlantillaPresupuesto
+from common.admin_actions import descargar_pdf, generar_pdf_y_guardar, enviar_por_email, enviar_por_whatsapp
 
 
 class LineaPresupuestoInline(admin.TabularInline):
@@ -13,6 +14,7 @@ class PresupuestoAdmin(admin.ModelAdmin):
     list_filter = ['estado']
     search_fields = ['numero', 'cliente__nombre_razon_social', 'asunto']
     inlines = [LineaPresupuestoInline]
+    actions = [descargar_pdf, generar_pdf_y_guardar, enviar_por_email, enviar_por_whatsapp]
 
 
 @admin.register(LineaPresupuesto)
