@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Importar datos{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4"><i class="bi bi-upload"></i> Importar datos desde Excel/CSV</h2>
+
+    <div class="row g-3">
+        {% for m in models %}
+        <div class="col-md-4 col-lg-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body text-center d-flex flex-column">
+                    <i class="bi bi-database fs-1 text-warning mb-2"></i>
+                    <h6 class="card-title">{{ m.name }}</h6>
+                    <a href="{% url 'importar_subir' m.key %}" class="btn btn-outline-warning btn-sm mt-auto stretched-link">
+                        Importar
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

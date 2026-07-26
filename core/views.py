@@ -1,7 +1,10 @@
 import json
 from decimal import Decimal
 from django.shortcuts import render
+from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
+from django.contrib.admin.views.decorators import staff_member_required
 from django.db.models import Count, Sum, Q
 from clientes.models import Cliente
 from expedientes.models import Expediente
@@ -17,7 +20,19 @@ class DecimalEncoder(json.JSONEncoder):
         return super().default(obj)
 
 
-@login_required
+@staff_member_required
+@require_POST
+def kanban_actualizar_estado(request):
+    data = json.loads(request.body)
+    exp_id = data.get('id')
+    nuevo_estado = data.get('estado')
+    estados_validos = [c[0] for c in Expediente._meta.get_field('estado').choices]
+    if exp_id and nuevo_estado in estados_validos:
+        Expediente.objects.filter(pk=exp_id).update(estado=nuevo_estado)
+        return JsonResponse({'ok': True})
+    return JsonResponse({'ok': False, 'error': 'Datos inválidos'}, status=400)
+
+
 def home(request):
     context = {
         'total_clientes': Cliente.objects.filter(is_active=True).count(),

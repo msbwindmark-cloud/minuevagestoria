@@ -3,12 +3,13 @@ from . import views, kanban_views, buscador_views, calculadora_views
 from . import cliente_views, calendario_views, mailing_views
 from . import expediente_views, factura_views, documento_views
 from . import notaria_views, laboral_views, trafico_views
-from . import export_views, workflow_views, restantes_views
+from . import export_views, workflow_views, restantes_views, import_views
 
 app_name = 'core'
 
 urlpatterns = [
     path('', views.home, name='home'),
+    path('kanban/actualizar-estado/', views.kanban_actualizar_estado, name='kanban_actualizar_estado'),
     path('kanban/', kanban_views.kanban_view, name='kanban'),
     path('buscador/', buscador_views.buscador_global, name='buscador'),
     path('calculadora-retribucion/', calculadora_views.calculadora_retribucion, name='calculadora_retribucion'),
@@ -55,4 +56,8 @@ urlpatterns = [
     path('automatizaciones/', restantes_views.rpa_list, name='rpa_list'),
     # IA/ML
     path('ml-clasificacion/', restantes_views.ml_clasificacion, name='ml_clasificacion'),
+    # Importación Excel/CSV
+    path('importar/', import_views.importar_seleccionar, name='importar_seleccionar'),
+    path('importar/<str:model_key>/', import_views.importar_subir, name='importar_subir'),
+    path('importar-ejecutar/', import_views.importar_ejecutar, name='importar_ejecutar'),
 ]

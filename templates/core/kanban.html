@@ -18,7 +18,7 @@
         </div>
         <div class="kanban-list" style="min-height: 200px;">
             {% for exp in col.expedientes %}
-            <div class="card shadow-sm mb-2 kanban-card" draggable="true" data-id="{{ exp.id }}" data-estado="{{ exp.estado }}" style="cursor: grab; border-left: 4px solid var(--bs-{{ col.color }});">
+            <div class="card shadow-sm mb-2 kanban-card" data-id="{{ exp.id }}" data-estado="{{ exp.estado }}" data-url="{% url 'admin:expedientes_expediente_change' exp.id %}" style="cursor: pointer; border-left: 4px solid var(--bs-{{ col.color }});">
                 <div class="card-body p-2">
                     <small class="fw-bold">{{ exp.codigo }}</small>
                     <p class="mb-0 small">{{ exp.cliente.nombre_razon_social|truncatechars:30 }}</p>
@@ -41,12 +41,17 @@
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    var dragJustEnded = false;
+
     document.querySelectorAll('.kanban-list').forEach(function(list) {
         new Sortable(list, {
             group: 'expedientes',
             animation: 200,
-            ghostClass: 'bg-light',
+            ghostClass: 'bg-light-50',
             onEnd: function(evt) {
+                dragJustEnded = true;
+                setTimeout(function() { dragJustEnded = false; }, 200);
+
                 var card = evt.item;
                 var newEstado = card.closest('.kanban-column').dataset.estado;
                 var expId = card.dataset.id;
@@ -54,23 +59,38 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 if (oldEstado === newEstado) return;
 
-                fetch('/admin/expedientes/expediente/' + expId + '/change/', {
+                fetch('{% url "core:kanban_actualizar_estado" %}', {
                     method: 'POST',
                     headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'Content-Type': 'application/json',
                         'X-CSRFToken': '{{ csrf_token }}',
                     },
-                    body: 'estado=' + newEstado + '&_save=Guardar',
+                    body: JSON.stringify({ id: expId, estado: newEstado }),
                 })
-                .then(function(r) {
-                    card.dataset.estado = newEstado;
-                    Swal.fire({ icon: 'success', title: 'Actualizado', toast: true, position: 'top-end', showConfirmButton: false, timer: 1500 });
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data.ok) {
+                        card.dataset.estado = newEstado;
+                        Swal.fire({ icon: 'success', title: 'Actualizado', toast: true, position: 'top-end', showConfirmButton: false, timer: 1500 });
+                    } else {
+                        evt.from.appendChild(card);
+                        Swal.fire({ icon: 'error', title: data.error || 'Error', toast: true, position: 'top-end', showConfirmButton: false, timer: 3000 });
+                    }
                 })
                 .catch(function() {
-                    Swal.fire({ icon: 'error', title: 'Error al actualizar', toast: true, position: 'top-end', showConfirmButton: false, timer: 3000 });
+                    evt.from.appendChild(card);
+                    Swal.fire({ icon: 'error', title: 'Error de conexión', toast: true, position: 'top-end', showConfirmButton: false, timer: 3000 });
                 });
             }
         });
+    });
+
+    document.addEventListener('click', function(e) {
+        if (dragJustEnded) return;
+        var card = e.target.closest('.kanban-card');
+        if (!card) return;
+        var url = card.dataset.url;
+        if (url) window.location.href = url;
     });
 });
 </script>

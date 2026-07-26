@@ -99,6 +99,8 @@
                             <li><a class="dropdown-item" href="{% url 'core:ml_clasificacion' %}"><i class="bi bi-cpu"></i> Clasificación IA</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="{% url 'core:calculadora_retribucion' %}"><i class="bi bi-calculator"></i> Retrib. Especie</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'core:importar_seleccionar' %}"><i class="bi bi-upload"></i> Importar Excel/CSV</a></li>
                         </ul>
                     </li>
                 </ul>
@@ -148,6 +150,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="{% static 'js/main.js' %}"></script>
+    <script src="{% static 'js/admin_fix.js' %}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             var toastElList = document.querySelectorAll('.toast');
