@@ -25,7 +25,7 @@ def protocolo_detail(request, pk):
 
 @login_required
 def escritura_list(request):
-    qs = Escritura.objects.select_related('cliente', 'protocolo').all()
+    qs = Escritura.objects.select_related('protocolo__cliente').all()
     return render(request, 'core/escritura_list.html', {'object_list': qs})
 
 

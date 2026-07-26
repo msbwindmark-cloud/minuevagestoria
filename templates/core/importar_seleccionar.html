@@ -12,7 +12,7 @@
                 <div class="card-body text-center d-flex flex-column">
                     <i class="bi bi-database fs-1 text-warning mb-2"></i>
                     <h6 class="card-title">{{ m.name }}</h6>
-                    <a href="{% url 'importar_subir' m.key %}" class="btn btn-outline-warning btn-sm mt-auto stretched-link">
+                    <a href="{% url 'core:importar_subir' m.key %}" class="btn btn-outline-warning btn-sm mt-auto stretched-link">
                         Importar
                     </a>
                 </div>

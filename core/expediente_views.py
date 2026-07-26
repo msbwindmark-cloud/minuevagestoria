@@ -20,7 +20,7 @@ def expediente_list(request):
         qs = qs.filter(Q(cliente__nombre_razon_social__icontains=q) | Q(codigo__icontains=q))
     ctx = {
         'object_list': qs,
-        'tipos': Expediente.TIPO_TRAMITE_CHOICES,
+        'tipos': Expediente.TRAMITE_CHOICES,
         'estados': Expediente.ESTADO_CHOICES,
         'filtro_tipo': tipo,
         'filtro_estado': estado,

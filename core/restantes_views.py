@@ -67,7 +67,7 @@ def ml_clasificacion(request):
     from services.ml_classifier import clasificar_gasto, CATEGORIAS
     from facturacion.models import LineaFactura
     stats = []
-    for linea in LineaFactura.objects.values('concepto').annotate(total=Count('id')).order_by('-total')[:30]:
-        stats.append({'concepto': linea['concepto'], 'total': linea['total'],
-                     'clasificacion': clasificar_gasto(linea['concepto'])})
+    for linea in LineaFactura.objects.values('descripcion').annotate(total=Count('id')).order_by('-total')[:30]:
+        stats.append({'concepto': linea['descripcion'], 'total': linea['total'],
+                     'clasificacion': clasificar_gasto(linea['descripcion'])})
     return render(request, 'core/ml_clasificacion.html', {'stats': stats, 'categorias': CATEGORIAS})

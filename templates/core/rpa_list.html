@@ -6,7 +6,7 @@
 <div class="row g-3"><div class="col-md-7"><div class="card shadow-sm"><div class="card-header bg-white"><strong>Tareas RPA programadas</strong></div>
 <div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Nombre</th><th>Tipo</th><th>Frecuencia</th><th>Estado</th><th></th></tr></thead>
 <tbody>{% for t in tareas %}<tr>
-<td>{{ t.nombre }}</td><td>{{ t.get_tipo_display }}</td><td>{{ t.get_frecuencia_display|default:t.frecuencia }}</td>
+<td>{{ t.nombre }}</td><td>{{ t.get_tipo_display }}</td><td>{{ t.get_periodicidad_display|default:t.periodicidad }}</td>
 <td>{% if t.activo %}<span class="badge bg-success">Activo{% else %}<span class="badge bg-secondary">Inactivo{% endif %}</span></td>
 <td><a href="{% url 'admin:automatizaciones_tarearpa_change' t.id %}" class="btn btn-outline-warning btn-sm py-0">✎</a></td>
 </tr>{% empty %}<tr><td colspan="5" class="text-center text-muted">Sin tareas RPA</td></tr>{% endfor %}</tbody></table></div></div></div>

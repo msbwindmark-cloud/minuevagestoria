@@ -41,6 +41,6 @@ def buscador_global(request):
             Q(tipo_acto__icontains=q) | Q(cliente__nombre_razon_social__icontains=q)
         ).select_related('cliente')[:10]
 
-        resultados['total'] = sum(len(v) for v in resultados.values())
+        resultados['total'] = sum(len(resultados[k]) for k in ('clientes', 'expedientes', 'facturas', 'documentos', 'protocolos'))
 
     return render(request, 'core/buscador.html', {'resultados': resultados, 'q': q})
