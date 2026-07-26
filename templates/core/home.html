@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Minotaria{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-warning">
+            <div class="card-body d-flex justify-content-between align-items-center py-3">
+                <div>
+                    <h4 class="mb-0"><i class="bi bi-building text-warning"></i> Minotaria</h4>
+                    <small class="text-muted">Bienvenido, <strong>{{ user.get_full_name|default:user.email }}</strong></small>
+                </div>
+                <div>
+                    <a href="{% url 'admin:index' %}" class="btn btn-warning btn-sm">
+                        <i class="bi bi-gear"></i> Panel Admin
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-warning h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-people fs-1 text-warning"></i>
+                <h3 class="fw-bold mt-2">{{ total_clientes }}</h3>
+                <p class="text-muted mb-0">Clientes activos</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-primary h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-folder2 fs-1 text-primary"></i>
+                <h3 class="fw-bold mt-2">{{ expedientes_pendientes }}</h3>
+                <p class="text-muted mb-0">Expedientes pendientes</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-success h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-cash-coin fs-1 text-success"></i>
+                <h3 class="fw-bold mt-2">{{ ingresos_mes|floatformat:0 }}€</h3>
+                <p class="text-muted mb-0">Ingresos cobrados</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-danger h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-file-invoice fs-1 text-danger"></i>
+                <h3 class="fw-bold mt-2">{{ facturas_pendientes }}</h3>
+                <p class="text-muted mb-0">Facturas pendientes</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white"><strong><i class="bi bi-pie-chart text-warning"></i> Expedientes por estado</strong></div>
+            <div class="card-body"><canvas id="chartExpedientes" height="200"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white"><strong><i class="bi bi-bar-chart text-warning"></i> Clientes por tipo</strong></div>
+            <div class="card-body"><canvas id="chartClientes" height="200"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white d-flex justify-content-between">
+                <strong><i class="bi bi-calendar text-warning"></i> Vencimientos próximos</strong>
+                <a href="{% url 'admin:calendario_fiscal_vencimiento_changelist' %}" class="btn btn-sm btn-outline-warning">Ver todos</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Cliente</th><th>Concepto</th><th>Fecha</th><th>Estado</th></tr></thead>
+                        <tbody>
+                            {% for v in vencimientos_proximos %}
+                            <tr>
+                                <td>{{ v.cliente.nombre_razon_social|truncatechars:25 }}</td>
+                                <td>{{ v.nombre|truncatechars:30 }}</td>
+                                <td>{{ v.fecha_limite|date:"d/m/Y" }}</td>
+                                <td><span class="badge bg-{% if v.estado == 'PENDIENTE' %}warning{% elif v.estado == 'VENCIDO' %}danger{% else %}success{% endif %}">{{ v.get_estado_display }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-3">No hay vencimientos próximos</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white d-flex justify-content-between">
+                <strong><i class="bi bi-exclamation-triangle text-danger"></i> Alertas críticas</strong>
+                <a href="{% url 'admin:calendario_fiscal_alertafiscal_changelist' %}" class="btn btn-sm btn-outline-danger">Ver todas</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Cliente</th><th>Tipo</th><th>Mensaje</th></tr></thead>
+                        <tbody>
+                            {% for a in alertas_criticas %}
+                            <tr>
+                                <td>{{ a.cliente.nombre_razon_social|truncatechars:25 }}</td>
+                                <td><span class="badge bg-{% if a.severidad == 'CRITICA' %}danger{% else %}warning{% endif %}">{{ a.get_severidad_display }}</span></td>
+                                <td>{{ a.mensaje|truncatechars:40 }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3" class="text-center text-muted py-3">Sin alertas críticas</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const estadoColors = {'PENDIENTE_DOC': '#ffc107', 'DOC_RECIBIDA': '#17a2b8', 'EN_PROCESO': '#007bff', 'PRESENTADO': '#6f42c1', 'FINALIZADO': '#28a745', 'CANCELADO': '#dc3545'};
+    const estadoLabels = {'PENDIENTE_DOC': 'Pend. Doc.', 'DOC_RECIBIDA': 'Doc. Recibida', 'EN_PROCESO': 'En Proceso', 'PRESENTADO': 'Presentado', 'FINALIZADO': 'Finalizado', 'CANCELADO': 'Cancelado'};
+
+    const expData = {{ expedientes_por_estado|safe }};
+    new Chart(document.getElementById('chartExpedientes'), {
+        type: 'doughnut',
+        data: {
+            labels: expData.map(d => estadoLabels[d.estado] || d.estado),
+            datasets: [{
+                data: expData.map(d => d.count),
+                backgroundColor: expData.map(d => estadoColors[d.estado] || '#6c757d'),
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+
+    const tipoColors = {'PARTICULAR': '#ffc107', 'AUTONOMO': '#17a2b8', 'PYME': '#28a745'};
+    const cliData = {{ clientes_por_tipo|safe }};
+    new Chart(document.getElementById('chartClientes'), {
+        type: 'pie',
+        data: {
+            labels: cliData.map(d => d.tipo),
+            datasets: [{
+                data: cliData.map(d => d.count),
+                backgroundColor: cliData.map(d => tipoColors[d.tipo] || '#6c757d'),
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+});
+</script>
+{% endblock %}

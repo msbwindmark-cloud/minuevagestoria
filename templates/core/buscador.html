@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Buscador - Minotaria{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" action="{% url 'core:buscador' %}" class="input-group input-group-lg">
+            <span class="input-group-text bg-warning border-warning"><i class="bi bi-search text-dark"></i></span>
+            <input type="text" name="q" class="form-control" placeholder="Buscar cliente, expediente, factura, protocolo... (Ctrl+K)" value="{{ q }}" autofocus id="buscadorInput">
+            <button type="submit" class="btn btn-warning"><i class="bi bi-arrow-right"></i></button>
+        </form>
+    </div>
+</div>
+
+{% if q %}
+<div class="row g-3">
+    {% if resultados.clientes %}
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white"><strong><i class="bi bi-people text-warning"></i> Clientes ({{ resultados.clientes|length }})</strong></div>
+            <div class="list-group list-group-flush">
+                {% for c in resultados.clientes %}
+                <a href="{% url 'admin:clientes_cliente_change' c.id %}" class="list-group-item list-group-item-action">{{ c.nombre_razon_social }} <small class="text-muted">{{ c.nif_cif }}</small></a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if resultados.expedientes %}
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white"><strong><i class="bi bi-folder2 text-warning"></i> Expedientes ({{ resultados.expedientes|length }})</strong></div>
+            <div class="list-group list-group-flush">
+                {% for e in resultados.expedientes %}
+                <a href="{% url 'admin:expedientes_expediente_change' e.id %}" class="list-group-item list-group-item-action">{{ e.codigo }} - {{ e.cliente }} <small class="text-muted">{{ e.get_estado_display }}</small></a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if resultados.facturas %}
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white"><strong><i class="bi bi-cash-coin text-warning"></i> Facturas ({{ resultados.facturas|length }})</strong></div>
+            <div class="list-group list-group-flush">
+                {% for f in resultados.facturas %}
+                <a href="{% url 'admin:facturacion_factura_change' f.id %}" class="list-group-item list-group-item-action">{{ f.numero }} - {{ f.cliente }} <small class="text-muted">{{ f.total }}€</small></a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if resultados.documentos %}
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white"><strong><i class="bi bi-file-pdf text-warning"></i> Documentos ({{ resultados.documentos|length }})</strong></div>
+            <div class="list-group list-group-flush">
+                {% for d in resultados.documentos %}
+                <a href="{% url 'admin:documentos_documento_change' d.id %}" class="list-group-item list-group-item-action">{{ d.get_tipo_display }} - {{ d.cliente }}</a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if resultados.protocolos %}
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white"><strong><i class="bi bi-book text-warning"></i> Protocolos ({{ resultados.protocolos|length }})</strong></div>
+            <div class="list-group list-group-flush">
+                {% for p in resultados.protocolos %}
+                <a href="{% url 'admin:notaria_protocolo_change' p.id %}" class="list-group-item list-group-item-action">{{ p }} - {{ p.cliente }}</a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if resultados.total == 0 %}
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-search fs-1 text-muted"></i>
+                <p class="mt-3 text-muted">No se encontraron resultados para "{{ q }}"</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('keydown', function(e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        document.getElementById('buscadorInput').focus();
+    }
+});
+</script>
+{% endblock %}

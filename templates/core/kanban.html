@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Kanban - Expedientes{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0"><i class="bi bi-columns-gap text-warning"></i> Kanban de Expedientes</h4>
+    <a href="{% url 'admin:expedientes_expediente_add' %}" class="btn btn-warning btn-sm"><i class="bi bi-plus-lg"></i> Nuevo</a>
+</div>
+
+<div class="kanban-container" style="display: flex; gap: 12px; overflow-x: auto; min-height: 70vh;">
+    {% for col in columns %}
+    <div class="kanban-column" style="flex: 1; min-width: 220px; background: #f8f9fa; border-radius: 10px; padding: 10px;" data-estado="{{ col.estado }}">
+        <div class="d-flex justify-content-between align-items-center mb-2 px-2">
+            <strong><span class="badge bg-{{ col.color }}">{{ col.label }}</span></strong>
+            <span class="badge bg-secondary">{{ col.count }}</span>
+        </div>
+        <div class="kanban-list" style="min-height: 200px;">
+            {% for exp in col.expedientes %}
+            <div class="card shadow-sm mb-2 kanban-card" draggable="true" data-id="{{ exp.id }}" data-estado="{{ exp.estado }}" style="cursor: grab; border-left: 4px solid var(--bs-{{ col.color }});">
+                <div class="card-body p-2">
+                    <small class="fw-bold">{{ exp.codigo }}</small>
+                    <p class="mb-0 small">{{ exp.cliente.nombre_razon_social|truncatechars:30 }}</p>
+                    <small class="text-muted">{{ exp.get_tipo_tramite_display }}</small>
+                    {% if exp.asignado_a %}
+                    <br><small class="badge bg-light text-dark mt-1"><i class="bi bi-person"></i> {{ exp.asignado_a.get_full_name|default:exp.asignado_a.email }}</small>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-muted text-center small py-4">Sin expedientes</p>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.kanban-list').forEach(function(list) {
+        new Sortable(list, {
+            group: 'expedientes',
+            animation: 200,
+            ghostClass: 'bg-light',
+            onEnd: function(evt) {
+                var card = evt.item;
+                var newEstado = card.closest('.kanban-column').dataset.estado;
+                var expId = card.dataset.id;
+                var oldEstado = card.dataset.estado;
+
+                if (oldEstado === newEstado) return;
+
+                fetch('/admin/expedientes/expediente/' + expId + '/change/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRFToken': '{{ csrf_token }}',
+                    },
+                    body: 'estado=' + newEstado + '&_save=Guardar',
+                })
+                .then(function(r) {
+                    card.dataset.estado = newEstado;
+                    Swal.fire({ icon: 'success', title: 'Actualizado', toast: true, position: 'top-end', showConfirmButton: false, timer: 1500 });
+                })
+                .catch(function() {
+                    Swal.fire({ icon: 'error', title: 'Error al actualizar', toast: true, position: 'top-end', showConfirmButton: false, timer: 3000 });
+                });
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

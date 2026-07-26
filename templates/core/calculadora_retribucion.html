@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Calculadora Retribución en Especie{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="bi bi-calculator text-warning"></i> Calculadora de Retribución en Especie (IRPF)</h5>
+    </div>
+    <div class="card-body">
+        <form method="post" id="calcForm">
+            {% csrf_token %}
+
+            <!-- Vehículo -->
+            <div class="card mb-3 shadow-sm">
+                <div class="card-header bg-light"><strong><i class="bi bi-car-front"></i> Vehículo</strong></div>
+                <div class="card-body row g-2">
+                    <div class="col-md-4">
+                        <label class="form-label">Valor adquisición (€)</label>
+                        <input type="text" name="vehiculo_valor" class="form-control" placeholder="ej: 30000">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Uso laboral (%)</label>
+                        <input type="text" name="vehiculo_uso" class="form-control" value="100">
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <small class="text-muted">20% anual, tope 25.000€</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seguro médico -->
+            <div class="card mb-3 shadow-sm">
+                <div class="card-header bg-light"><strong><i class="bi bi-heart-pulse"></i> Seguro Médico</strong></div>
+                <div class="card-body row g-2">
+                    <div class="col-md-3">
+                        <label class="form-label">Prima anual (€)</label>
+                        <input type="text" name="seguro_prima" class="form-control" placeholder="ej: 1200">
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <div class="form-check">
+                            <input type="checkbox" name="seguro_familia" class="form-check-input" id="seguroFamilia">
+                            <label class="form-check-label" for="seguroFamilia">Cubre familiares</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Nº familiares</label>
+                        <input type="number" name="seguro_num_familiares" class="form-control" value="0" min="0">
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <small class="text-muted">Exento: 500€ titular + 500€/familiar</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vales comida -->
+            <div class="card mb-3 shadow-sm">
+                <div class="card-header bg-light"><strong><i class="bi bi-egg-fried"></i> Vales Comida</strong></div>
+                <div class="card-body row g-2">
+                    <div class="col-md-4">
+                        <label class="form-label">Días laborables</label>
+                        <input type="number" name="vales_dias" class="form-control" placeholder="ej: 220">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Valor diario (€)</label>
+                        <input type="text" name="vales_valor_diario" class="form-control" placeholder="ej: 11">
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <small class="text-muted">Exento hasta 11€/día</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vivienda -->
+            <div class="card mb-3 shadow-sm">
+                <div class="card-header bg-light"><strong><i class="bi bi-house"></i> Vivienda</strong></div>
+                <div class="card-body row g-2">
+                    <div class="col-md-3">
+                        <label class="form-label">Valor catastral (€)</label>
+                        <input type="text" name="vivienda_catastral" class="form-control" placeholder="ej: 80000">
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <div class="form-check">
+                            <input type="checkbox" name="vivienda_revisado" class="form-check-input" id="viviendaRevisado">
+                            <label class="form-check-label" for="viviendaRevisado">Catastro revisado</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Valor referencia (opcional)</label>
+                        <input type="text" name="vivienda_referencia" class="form-control" placeholder="ej: 120000">
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <small class="text-muted">5% (revisado) / 2% (no revisado)</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Préstamo -->
+            <div class="card mb-3 shadow-sm">
+                <div class="card-header bg-light"><strong><i class="bi bi-bank"></i> Préstamo</strong></div>
+                <div class="card-body row g-2">
+                    <div class="col-md-3">
+                        <label class="form-label">Capital (€)</label>
+                        <input type="text" name="prestamo_capital" class="form-control" placeholder="ej: 50000">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Interés aplicado (%)</label>
+                        <input type="text" name="prestamo_interes" class="form-control" placeholder="ej: 1.5">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Meses</label>
+                        <input type="number" name="prestamo_meses" class="form-control" value="12" min="1">
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <small class="text-muted">Tipo mercado: 4.25%</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Plan pensiones -->
+            <div class="card mb-3 shadow-sm">
+                <div class="card-header bg-light"><strong><i class="bi bi-piggy-bank"></i> Plan de Pensiones</strong></div>
+                <div class="card-body row g-2">
+                    <div class="col-md-6">
+                        <label class="form-label">Aportación empleador (€)</label>
+                        <input type="text" name="pensiones_aportacion" class="form-control" placeholder="ej: 5000">
+                    </div>
+                    <div class="col-md-6 d-flex align-items-end">
+                        <small class="text-muted">Exento hasta 8.500€ anuales</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cheque guardería -->
+            <div class="card mb-3 shadow-sm">
+                <div class="card-header bg-light"><strong><i class="bi bi-baby"></i> Cheque Guardería</strong></div>
+                <div class="card-body row g-2">
+                    <div class="col-md-6">
+                        <label class="form-label">Importe anual (€)</label>
+                        <input type="text" name="guarderia_importe" class="form-control" placeholder="ej: 2000">
+                    </div>
+                    <div class="col-md-6 d-flex align-items-end">
+                        <small class="text-muted">Exento hasta 1.000€ anuales</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formación -->
+            <div class="card mb-3 shadow-sm">
+                <div class="card-header bg-light"><strong><i class="bi bi-book"></i> Formación</strong></div>
+                <div class="card-body row g-2">
+                    <div class="col-md-4">
+                        <label class="form-label">Coste (€)</label>
+                        <input type="text" name="formacion_coste" class="form-control" placeholder="ej: 2000">
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <div class="form-check">
+                            <input type="checkbox" name="formacion_relacion" class="form-check-input" id="formacionRelacion" checked>
+                            <label class="form-check-label" for="formacionRelacion">Relacionado con el puesto</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <small class="text-muted">Exento si relacionado</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-grid">
+                <button type="submit" class="btn btn-warning btn-lg"><i class="bi bi-calculator"></i> Calcular Retribución en Especie</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if resultado %}
+<div class="card shadow-sm border-success">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0"><i class="bi bi-file-earmark-text"></i> Resultado</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-bordered table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Tipo</th>
+                    <th>Valor Bruto</th>
+                    <th>Exento</th>
+                    <th>Sujeto</th>
+                    <th>Ingreso a Cuenta</th>
+                    <th>Detalle</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in resultado.calculos %}
+                <tr>
+                    <td><strong>{{ c.tipo_display }}</strong></td>
+                    <td class="text-end">{{ c.valor_bruto|floatformat:2 }}€</td>
+                    <td class="text-end">{% if c.exento_aplica %}{{ c.exento|floatformat:2 }}€{% else %}—{% endif %}</td>
+                    <td class="text-end">{{ c.sujeto|floatformat:2 }}€</td>
+                    <td class="text-end">{{ c.valor_ingreso_cuenta|floatformat:2 }}€</td>
+                    <td><small class="text-muted">{{ c.detalle }}</small></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot class="table-warning">
+                <tr>
+                    <th>TOTAL</th>
+                    <th class="text-end">{{ resultado.total_bruto|floatformat:2 }}€</th>
+                    <th class="text-end">{{ resultado.total_exento|floatformat:2 }}€</th>
+                    <th class="text-end">{{ resultado.total_sujeto|floatformat:2 }}€</th>
+                    <th class="text-end">{{ resultado.total_ingreso_cuenta|floatformat:2 }}€</th>
+                    <th></th>
+                </tr>
+            </tfoot>
+        </table>
+        <p class="text-muted small mb-0">Tipo de retención aplicado: {{ resultado.tipo_retencion_aplicado|floatformat:2 }}%</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('calcForm').addEventListener('submit', function(e) {
+    var hasData = false;
+    this.querySelectorAll('input[type=text], input[type=number]').forEach(function(inp) {
+        if (inp.value && parseFloat(inp.value) > 0) hasData = true;
+    });
+    if (!hasData) {
+        e.preventDefault();
+        Swal.fire({ icon: 'warning', title: 'Introduce al menos un concepto', toast: true, position: 'top-end', showConfirmButton: false, timer: 2000 });
+    }
+});
+</script>
+{% endblock %}
